@@ -1,0 +1,27 @@
+
+# Build folders
+**/bin/
+**/obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+
+# Logs
+*.log
+
+# Test results
+TestResults/
+
+# Node and Angular
+node_modules/
+dist/
+.angular/
+coverage/
