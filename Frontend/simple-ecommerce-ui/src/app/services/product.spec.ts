@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withInterceptors
+} from '@angular/common/http';
 import {
   HttpTestingController,
   provideHttpClientTesting
@@ -7,6 +10,7 @@ import {
 
 import { ProductService, ProductRequest } from './product';
 import { AuthService } from './auth';
+import { authInterceptor } from '../interceptors/auth.interceptor';
 
 describe('ProductService', () => {
   let service: ProductService;
@@ -25,7 +29,9 @@ describe('ProductService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
+        provideHttpClient(
+          withInterceptors([authInterceptor])
+        ),
         provideHttpClientTesting(),
         ProductService,
         {
@@ -45,7 +51,7 @@ describe('ProductService', () => {
     httpMock.verify();
   });
 
-  it('should get all products', () => {
+  it('should get all products and attach JWT token', () => {
     const products = [
       {
         productId: 1,
@@ -102,7 +108,7 @@ describe('ProductService', () => {
     request.flush(null);
   });
 
-  it('should upload a product image', () => {
+  it('should upload a product image with JWT token', () => {
     const file = new File(['test image'], 'test.png', {
       type: 'image/png'
     });

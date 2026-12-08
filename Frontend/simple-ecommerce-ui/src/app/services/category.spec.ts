@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withInterceptors
+} from '@angular/common/http';
 import {
   HttpTestingController,
   provideHttpClientTesting
@@ -7,6 +10,7 @@ import {
 
 import { CategoryService } from './category';
 import { AuthService } from './auth';
+import { authInterceptor } from '../interceptors/auth.interceptor';
 
 describe('CategoryService', () => {
   let service: CategoryService;
@@ -22,7 +26,9 @@ describe('CategoryService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
+        provideHttpClient(
+          withInterceptors([authInterceptor])
+        ),
         provideHttpClientTesting(),
         CategoryService,
         {
@@ -42,7 +48,7 @@ describe('CategoryService', () => {
     httpMock.verify();
   });
 
-  it('should get all categories', () => {
+  it('should get all categories and attach JWT token', () => {
     service.getCategories().subscribe(result => {
       expect(result.length).toBe(1);
       expect(result[0].categoryName).toBe('Electronics');
@@ -62,7 +68,6 @@ describe('CategoryService', () => {
     });
 
     const request = httpMock.expectOne(`${apiUrl}/1`);
-
     expect(request.request.method).toBe('GET');
 
     request.flush({ categoryId: 1, ...mockCategory });

@@ -10,12 +10,15 @@ import { Orders } from './pages/orders/orders';
 import { Categories } from './pages/categories/categories';
 import { AdminDashboard } from './pages/admin-dashboard/admin-dashboard';
 import { AdminOrders } from './pages/admin-orders/admin-orders';
+
+import { authGuard } from './guards/auth.guard';
 import { adminGuard } from './guards/admin.guard';
 
 export const routes: Routes = [
   { path: '', component: Home },
   { path: 'login', component: Login },
   { path: 'register', component: Register },
+
   {
     path: 'admin',
     component: AdminDashboard,
@@ -26,13 +29,12 @@ export const routes: Routes = [
     component: AdminOrders,
     canActivate: [adminGuard]
   },
-  { path: 'products', component: Products },
-  { path: 'categories', component: Categories },
-  { path: 'cart', component: Cart },
-  { path: 'checkout', component: Checkout },
-  { path: 'orders', component: Orders },
+
+  { path: 'products', component: Products, canActivate: [authGuard] },
+  { path: 'categories', component: Categories, canActivate: [authGuard] },
+  { path: 'cart', component: Cart, canActivate: [authGuard] },
+  { path: 'checkout', component: Checkout, canActivate: [authGuard] },
+  { path: 'orders', component: Orders, canActivate: [authGuard] },
+
   { path: '**', redirectTo: '' }
 ];
-
-
-
