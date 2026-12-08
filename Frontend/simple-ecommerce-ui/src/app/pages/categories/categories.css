@@ -1,0 +1,130 @@
+.categories-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30px 6%;
+  background: #f8fafc;
+}
+
+.categories-header h1 {
+  margin: 0;
+  color: #1e293b;
+}
+
+.categories-header p {
+  color: #64748b;
+}
+
+.back-link {
+  text-decoration: none;
+  background: #2563eb;
+  color: white;
+  padding: 10px 18px;
+  border-radius: 6px;
+}
+
+.categories-container {
+  padding: 30px 6%;
+}
+
+.category-form {
+  max-width: 600px;
+  padding: 25px;
+  margin-bottom: 35px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.category-form h2 {
+  margin-top: 0;
+  color: #1e293b;
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: 600;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.form-group textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.category-form button,
+.category-actions button {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  cursor: pointer;
+}
+
+.category-form button {
+  background: #2563eb;
+  margin-right: 10px;
+}
+
+.category-form .cancel-button {
+  background: #64748b;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.category-card {
+  padding: 25px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.category-card h3 {
+  color: #2563eb;
+  margin-top: 0;
+}
+
+.category-card p {
+  color: #64748b;
+}
+
+.category-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.category-actions .edit-button {
+  background: #2563eb;
+}
+
+.category-actions .delete-button {
+  background: #dc2626;
+}
+
+.error-message {
+  color: #dc2626;
+}
+
+.success-message {
+  color: #15803d;
+}

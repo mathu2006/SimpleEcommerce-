@@ -166,3 +166,54 @@
     font-size: 13px;
   }
 }
+
+/* Admin Product Buttons */
+
+.add-product-btn {
+  background: #16a34a;
+  color: #ffffff;
+  border: none;
+  padding: 11px 18px;
+  border-radius: 7px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-product-btn:hover {
+  background: #15803d;
+}
+
+.admin-product-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.admin-product-actions button:first-child {
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.admin-product-actions button:first-child:hover {
+  background: #1d4ed8;
+}
+
+.admin-product-actions button:last-child {
+  background: #dc2626;
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.admin-product-actions button:last-child:hover {
+  background: #b91c1c;
+}
+

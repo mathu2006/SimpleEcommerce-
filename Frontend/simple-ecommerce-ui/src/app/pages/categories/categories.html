@@ -1,0 +1,95 @@
+<header class="categories-header">
+  <div>
+    <h1>Product Categories</h1>
+    <p>{{ isAdmin ? 'Manage product categories' : 'Explore product categories' }}</p>
+  </div>
+
+  <a routerLink="/products" class="back-link">Back to Products</a>
+</header>
+
+<section class="categories-container">
+
+  @if (isAdmin) {
+    <div class="category-form">
+      <h2>{{ editingCategoryId !== null ? 'Edit Category' : 'Add New Category' }}</h2>
+
+      <form (submit)="$event.preventDefault(); saveCategory()">
+        <div class="form-group">
+          <label for="categoryName">Category Name</label>
+          <input
+            id="categoryName"
+            type="text"
+            placeholder="Enter category name"
+            [(ngModel)]="categoryName"
+            name="categoryName"
+            maxlength="100"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea
+            id="description"
+            placeholder="Enter description (optional)"
+            [(ngModel)]="description"
+            name="description"
+          ></textarea>
+        </div>
+
+        <button type="submit">
+          {{ editingCategoryId !== null ? 'Update Category' : 'Add Category' }}
+        </button>
+
+        @if (editingCategoryId !== null) {
+          <button type="button" class="cancel-button" (click)="cancelEdit()">
+            Cancel
+          </button>
+        }
+      </form>
+    </div>
+  }
+
+  @if (successMessage) {
+    <p class="success-message">{{ successMessage }}</p>
+  }
+
+  @if (errorMessage) {
+    <p class="error-message">{{ errorMessage }}</p>
+  }
+
+  @if (isLoading) {
+    <p>Loading categories...</p>
+  }
+
+  <h2>All Categories</h2>
+
+  <div class="category-grid">
+    @for (category of categories; track category.categoryId) {
+      <div class="category-card">
+        <h3>{{ category.categoryName }}</h3>
+
+        @if (category.description) {
+          <p>{{ category.description }}</p>
+        }
+
+        @if (isAdmin) {
+          <div class="category-actions">
+            <button type="button" class="edit-button" (click)="editCategory(category)">
+              Edit
+            </button>
+
+            <button type="button" class="delete-button" (click)="deleteCategory(category.categoryId)">
+              Delete
+            </button>
+          </div>
+        }
+      </div>
+    } @empty {
+      @if (!isLoading && !errorMessage) {
+        <p>No categories found.</p>
+      }
+    }
+  </div>
+
+</section>

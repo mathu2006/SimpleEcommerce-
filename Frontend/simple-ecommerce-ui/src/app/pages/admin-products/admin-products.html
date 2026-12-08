@@ -1,0 +1,191 @@
+<div class="admin-products-page">
+
+  <header class="page-header">
+    <div>
+      <a routerLink="/admin" class="back-link">? Back to Dashboard</a>
+      <h1>Product Management</h1>
+      <p>Add, edit and manage your store products.</p>
+    </div>
+
+    <button class="add-button" (click)="openAddForm()">
+      + Add New Product
+    </button>
+  </header>
+
+  @if (successMessage) {
+    <div class="success-message">{{ successMessage }}</div>
+  }
+
+  @if (errorMessage) {
+    <div class="error-message">{{ errorMessage }}</div>
+  }
+
+  @if (showForm) {
+    <section class="product-form-card">
+      <div class="form-heading">
+        <div>
+          <h2>{{ editingProductId ? 'Edit Product' : 'Add New Product' }}</h2>
+          <p>Enter the product information below.</p>
+        </div>
+        <button type="button" class="close-button" (click)="closeForm()">?</button>
+      </div>
+
+      <form #productForm="ngForm" (ngSubmit)="saveProduct()">
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Product Name *</label>
+            <input
+              type="text"
+              name="productName"
+              [(ngModel)]="formData.productName"
+              placeholder="Enter product name"
+              maxlength="100"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Price (?) *</label>
+            <input
+              type="number"
+              name="price"
+              [(ngModel)]="formData.price"
+              placeholder="Enter price"
+              min="0.01"
+              step="0.01"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Category *</label>
+            <select
+              name="categoryId"
+              [(ngModel)]="formData.categoryId"
+              required
+            >
+              <option [ngValue]="0" disabled>Select category</option>
+              @for (category of categories; track category.categoryId) {
+                <option [ngValue]="category.categoryId">
+                  {{ category.categoryName }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Product Image URL</label>
+            <input
+              type="url"
+              name="imageUrl"
+              [(ngModel)]="formData.imageUrl"
+              placeholder="https://example.com/image.jpg"
+            >
+          </div>
+
+          <div class="form-group full-width">
+            <label>Description</label>
+            <textarea
+              name="description"
+              [(ngModel)]="formData.description"
+              placeholder="Enter product description"
+              rows="4"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="cancel-button" (click)="closeForm()">
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="save-button"
+            [disabled]="saving || !productForm.valid"
+          >
+            {{ saving ? 'Saving...' : (editingProductId ? 'Update Product' : 'Save Product') }}
+          </button>
+        </div>
+
+      </form>
+    </section>
+  }
+
+  <section class="products-section">
+    <div class="section-title">
+      <div>
+        <h2>All Products</h2>
+        <p>{{ products.length }} products available in your store</p>
+      </div>
+    </div>
+
+    @if (loading) {
+      <div class="loading-state">Loading products...</div>
+    } @else if (products.length === 0) {
+      <div class="empty-state">
+        <h3>No products found</h3>
+        <p>Start by adding your first product.</p>
+        <button class="add-button" (click)="openAddForm()">+ Add Product</button>
+      </div>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>PRODUCT</th>
+              <th>PRODUCT ID</th>
+              <th>PRICE</th>
+              <th>CATEGORY ID</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (product of products; track product.productId) {
+              <tr>
+                <td>
+                  <div class="product-info">
+                    @if (product.imageUrl) {
+                      <img [src]="product.imageUrl" [alt]="product.productName">
+                    } @else {
+                      <div class="product-placeholder">?</div>
+                    }
+                    <div>
+                      <strong>{{ product.productName }}</strong>
+                      <small>{{ product.description || 'No description' }}</small>
+                    </div>
+                  </div>
+                </td>
+
+                <td>#{{ product.productId }}</td>
+                <td class="price">{{ product.price | currency:'INR':'symbol':'1.0-2' }}</td>
+                <td>{{ product.categoryId }}</td>
+
+                <td>
+                  <div class="action-buttons">
+                    <button
+                      type="button"
+                      class="edit-button"
+                      (click)="openEditForm(product)"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      class="delete-button"
+                      (click)="deleteProduct(product)"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+</div>

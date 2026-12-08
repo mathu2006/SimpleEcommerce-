@@ -27,8 +27,12 @@ export class Login {
       email: this.email,
       password: this.password
     }).subscribe({
-      next: () => {
-        this.router.navigate(['/products']);
+      next: (response) => {
+        if (response.role === 'Admin') {
+          this.router.navigate(['/admin']);
+        } else {
+          this.router.navigate(['/products']);
+        }
       },
       error: (error) => {
         this.errorMessage =

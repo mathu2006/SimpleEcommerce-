@@ -1,0 +1,92 @@
+<div class="admin-orders-container">
+
+  <div class="page-header">
+    <div>
+      <h1>Manage Orders</h1>
+      <p>View all customer orders and payment details</p>
+    </div>
+
+    <a routerLink="/admin" class="back-btn">Back to Dashboard</a>
+  </div>
+
+  <div class="loading" *ngIf="loading">
+    Loading orders...
+  </div>
+
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+    <button (click)="loadOrders()">Retry</button>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && !errorMessage && orders.length === 0">
+    <h3>No Orders Found</h3>
+    <p>Customer orders inga display aagum.</p>
+  </div>
+
+  <div class="orders-list" *ngIf="!loading && orders.length > 0">
+
+    <div class="order-card" *ngFor="let order of orders">
+
+      <div class="order-header">
+        <div>
+          <h3>Order #{{ order.orderId }}</h3>
+          <p>{{ order.orderDate | date:'medium' }}</p>
+        </div>
+
+        <span class="status">{{ order.orderStatus }}</span>
+      </div>
+
+      <div class="customer-details">
+        <h4>Customer Details</h4>
+        <p><strong>Name:</strong> {{ order.customerName }}</p>
+        <p><strong>Email:</strong> {{ order.customerEmail }}</p>
+        <p><strong>Customer ID:</strong> {{ order.userId }}</p>
+      </div>
+
+      <div class="items-section">
+        <h4>Ordered Products</h4>
+
+        <table *ngIf="order.items?.length > 0">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Quantity</th>
+              <th>Unit Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of order.items">
+              <td>{{ item.productName }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>{{ item.unitPrice | currency:'INR' }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p *ngIf="!order.items?.length">No product details available.</p>
+      </div>
+
+      <div class="payment-section">
+        <h4>Payment Details</h4>
+
+        <div *ngIf="order.payments?.length > 0">
+          <div class="payment-item" *ngFor="let payment of order.payments">
+            <p><strong>Payment ID:</strong> {{ payment.paymentId }}</p>
+            <p><strong>Amount:</strong> {{ payment.amount | currency:'INR' }}</p>
+            <p><strong>Method:</strong> {{ payment.paymentMethod }}</p>
+            <p><strong>Status:</strong> {{ payment.paymentStatus }}</p>
+            <p><strong>Date:</strong> {{ payment.paymentDate | date:'medium' }}</p>
+          </div>
+        </div>
+
+        <p *ngIf="!order.payments?.length">No payment details available.</p>
+      </div>
+
+      <div class="order-total">
+        Total Amount: {{ order.totalAmount | currency:'INR' }}
+      </div>
+
+    </div>
+  </div>
+
+</div>

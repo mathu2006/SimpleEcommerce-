@@ -1,4 +1,5 @@
 
+using Moq;
 using SimpleECommerce.Api.Interfaces;
 using SimpleECommerce.Api.Models;
 using SimpleECommerce.Api.Services;
@@ -7,18 +8,28 @@ namespace SimpleECommerce.Tests.Services;
 
 public class ProductServiceTests
 {
-    private readonly FakeProductRepository _repository;
+    private readonly Mock<IProductRepository> _mockRepository;
     private readonly ProductService _service;
 
     public ProductServiceTests()
     {
-        _repository = new FakeProductRepository();
-        _service = new ProductService(_repository);
+        _mockRepository = new Mock<IProductRepository>();
+        _service = new ProductService(_mockRepository.Object);
     }
 
     [Fact]
     public async Task GetAllAsync_ReturnsAllProducts()
     {
+        var products = new List<Product>
+        {
+            new() { ProductId = 1, ProductName = "Laptop", Price = 45000 },
+            new() { ProductId = 2, ProductName = "Mobile", Price = 20000 }
+        };
+
+        _mockRepository
+            .Setup(r => r.GetAllAsync())
+            .ReturnsAsync(products);
+
         var result = await _service.GetAllAsync();
 
         Assert.Equal(2, result.Count());
@@ -27,6 +38,17 @@ public class ProductServiceTests
     [Fact]
     public async Task GetByIdAsync_ReturnsProduct_WhenProductExists()
     {
+        var product = new Product
+        {
+            ProductId = 1,
+            ProductName = "Laptop",
+            Price = 45000
+        };
+
+        _mockRepository
+            .Setup(r => r.GetByIdAsync(1))
+            .ReturnsAsync(product);
+
         var result = await _service.GetByIdAsync(1);
 
         Assert.NotNull(result);
@@ -34,112 +56,62 @@ public class ProductServiceTests
     }
 
     [Fact]
-    public async Task AddAsync_AddsProduct()
+    public async Task GetByIdAsync_ReturnsNull_WhenProductDoesNotExist()
     {
-        var product = new Product
-        {
-            ProductId = 3,
-            ProductName = "Keyboard",
-            Price = 1000,
-            CategoryId = 1
-        };
+        _mockRepository
+            .Setup(r => r.GetByIdAsync(99))
+            .ReturnsAsync((Product?)null);
+
+        var result = await _service.GetByIdAsync(99);
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task AddAsync_CallsRepository()
+    {
+        var product = new Product { ProductName = "Laptop" };
 
         await _service.AddAsync(product);
 
-        Assert.Equal(3, _repository.Products.Count);
+        _mockRepository.Verify(
+            r => r.AddAsync(product),
+            Times.Once);
     }
 
     [Fact]
-    public async Task UpdateAsync_UpdatesProduct()
+    public async Task UpdateAsync_CallsRepository()
     {
-        var product = _repository.Products[0];
-        product.ProductName = "Updated Laptop";
+        var product = new Product { ProductId = 1 };
 
         await _service.UpdateAsync(product);
 
-        Assert.Equal("Updated Laptop",
-            _repository.Products[0].ProductName);
+        _mockRepository.Verify(
+            r => r.UpdateAsync(product),
+            Times.Once);
     }
 
     [Fact]
-    public async Task DeleteAsync_RemovesProduct()
+    public async Task DeleteAsync_CallsRepository()
     {
-        var product = _repository.Products[0];
+        var product = new Product { ProductId = 1 };
 
         await _service.DeleteAsync(product);
 
-        Assert.Single(_repository.Products);
+        _mockRepository.Verify(
+            r => r.DeleteAsync(product),
+            Times.Once);
     }
 
     [Fact]
     public async Task ExistsAsync_ReturnsTrue_WhenProductExists()
     {
+        _mockRepository
+            .Setup(r => r.ExistsAsync(1))
+            .ReturnsAsync(true);
+
         var result = await _service.ExistsAsync(1);
 
         Assert.True(result);
-    }
-
-    [Fact]
-    public async Task ExistsAsync_ReturnsFalse_WhenProductDoesNotExist()
-    {
-        var result = await _service.ExistsAsync(100);
-
-        Assert.False(result);
-    }
-}
-
-// Fake repository for testing
-public class FakeProductRepository : IProductRepository
-{
-    public List<Product> Products { get; } =
-    [
-        new Product
-        {
-            ProductId = 1,
-            ProductName = "Laptop",
-            Price = 50000,
-            CategoryId = 1
-        },
-        new Product
-        {
-            ProductId = 2,
-            ProductName = "Mouse",
-            Price = 500,
-            CategoryId = 1
-        }
-    ];
-
-    public Task<IEnumerable<Product>> GetAllAsync()
-    {
-        return Task.FromResult<IEnumerable<Product>>(Products);
-    }
-
-    public Task<Product?> GetByIdAsync(int id)
-    {
-        return Task.FromResult(
-            Products.FirstOrDefault(p => p.ProductId == id));
-    }
-
-    public Task AddAsync(Product product)
-    {
-        Products.Add(product);
-        return Task.CompletedTask;
-    }
-
-    public Task UpdateAsync(Product product)
-    {
-        return Task.CompletedTask;
-    }
-
-    public Task DeleteAsync(Product product)
-    {
-        Products.Remove(product);
-        return Task.CompletedTask;
-    }
-
-    public Task<bool> ExistsAsync(int id)
-    {
-        return Task.FromResult(
-            Products.Any(p => p.ProductId == id));
     }
 }

@@ -1,6 +1,8 @@
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using SimpleECommerce.Api.Data;
+using SimpleECommerce.Api.DTO;
 using SimpleECommerce.Api.Interfaces;
 using SimpleECommerce.Api.Models;
 
@@ -12,10 +14,17 @@ namespace SimpleECommerce.Api.Controllers;
 public class ProductsController : ControllerBase
 {
     private readonly IProductService _productService;
+    private readonly ApplicationDbContext _context;
+    private readonly IWebHostEnvironment _environment;
 
-    public ProductsController(IProductService productService)
+    public ProductsController(
+        IProductService productService,
+        ApplicationDbContext context,
+        IWebHostEnvironment environment)
     {
         _productService = productService;
+        _context = context;
+        _environment = environment;
     }
 
     [HttpGet]
@@ -31,14 +40,31 @@ public class ProductsController : ControllerBase
         var product = await _productService.GetByIdAsync(id);
 
         if (product == null)
-            return NotFound();
+            return NotFound("Product not found.");
 
         return Ok(product);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
-    public async Task<IActionResult> Create(Product product)
+    public async Task<IActionResult> Create(ProductCreateDto dto)
     {
+        var categoryExists = await _context.Categories
+            .AnyAsync(c => c.CategoryId == dto.CategoryId);
+
+        if (!categoryExists)
+            return BadRequest("Invalid category ID.");
+
+        var product = new Product
+        {
+            ProductName = dto.ProductName,
+            Description = dto.Description,
+            Price = dto.Price,
+            CategoryId = dto.CategoryId,
+            ImageUrl = dto.ImageUrl,
+            CreatedAt = DateTime.UtcNow
+        };
+
         await _productService.AddAsync(product);
 
         return CreatedAtAction(
@@ -47,30 +73,78 @@ public class ProductsController : ControllerBase
             product);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(int id, Product product)
+    public async Task<IActionResult> Update(int id, ProductUpdateDto dto)
     {
-        if (id != product.ProductId)
-            return BadRequest();
+        var product = await _productService.GetByIdAsync(id);
 
-        if (!await _productService.ExistsAsync(id))
-            return NotFound();
+        if (product == null)
+            return NotFound("Product not found.");
+
+        var categoryExists = await _context.Categories
+            .AnyAsync(c => c.CategoryId == dto.CategoryId);
+
+        if (!categoryExists)
+            return BadRequest("Invalid category ID.");
+
+        product.ProductName = dto.ProductName;
+        product.Description = dto.Description;
+        product.Price = dto.Price;
+        product.CategoryId = dto.CategoryId;
+        product.ImageUrl = dto.ImageUrl;
 
         await _productService.UpdateAsync(product);
 
         return NoContent();
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
         var product = await _productService.GetByIdAsync(id);
 
         if (product == null)
-            return NotFound();
+            return NotFound("Product not found.");
 
         await _productService.DeleteAsync(product);
 
         return NoContent();
     }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("upload-image")]
+    public async Task<IActionResult> UploadImage(IFormFile file)
+    {
+        if (file == null || file.Length == 0)
+            return BadRequest("Please select an image.");
+
+        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+
+        if (!allowedExtensions.Contains(extension))
+            return BadRequest("Only JPG, JPEG, PNG and WEBP images are allowed.");
+
+        if (file.Length > 5 * 1024 * 1024)
+            return BadRequest("Image size must be 5 MB or less.");
+
+        var uploadsFolder = Path.Combine(
+            _environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwwroot"),
+            "uploads");
+
+        Directory.CreateDirectory(uploadsFolder);
+
+        var fileName = $"{Guid.NewGuid()}{extension}";
+        var filePath = Path.Combine(uploadsFolder, fileName);
+
+        using (var stream = new FileStream(filePath, FileMode.Create))
+        {
+            await file.CopyToAsync(stream);
+        }
+
+        return Ok(new { imageUrl = $"/uploads/{fileName}" });
+    }
 }
+
+

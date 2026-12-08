@@ -1,54 +1,53 @@
 
-using Microsoft.EntityFrameworkCore;
-using SimpleECommerce.Api.Data;
+using Moq;
+using SimpleECommerce.Api.Interfaces;
 using SimpleECommerce.Api.Models;
-using SimpleECommerce.Api.Repositories;
 using SimpleECommerce.Api.Services;
 
 namespace SimpleECommerce.Tests.Services;
 
-public class CategoryServiceTests : IDisposable
+public class CategoryServiceTests
 {
-    private readonly ApplicationDbContext _context;
+    private readonly Mock<ICategoryRepository> _mockRepository;
     private readonly CategoryService _service;
 
     public CategoryServiceTests()
     {
-        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
-            .Options;
-
-        _context = new ApplicationDbContext(options);
-
-        var repository = new CategoryRepository(_context);
-        _service = new CategoryService(repository);
-
-        _context.Categories.AddRange(
-            new Category
-            {
-                CategoryId = 1,
-                CategoryName = "Electronics"
-            },
-            new Category
-            {
-                CategoryId = 2,
-                CategoryName = "Food"
-            });
-
-        _context.SaveChanges();
+        _mockRepository = new Mock<ICategoryRepository>();
+        _service = new CategoryService(_mockRepository.Object);
     }
 
     [Fact]
     public async Task GetAllAsync_ReturnsAllCategories()
     {
+        var categories = new List<Category>
+        {
+            new() { CategoryId = 1, CategoryName = "Electronics" },
+            new() { CategoryId = 2, CategoryName = "Clothing" }
+        };
+
+        _mockRepository
+            .Setup(r => r.GetAllAsync())
+            .ReturnsAsync(categories);
+
         var result = await _service.GetAllAsync();
 
         Assert.Equal(2, result.Count());
     }
 
     [Fact]
-    public async Task GetByIdAsync_ReturnsCategory_WhenCategoryExists()
+    public async Task GetByIdAsync_ReturnsCategory_WhenExists()
     {
+        var category = new Category
+        {
+            CategoryId = 1,
+            CategoryName = "Electronics"
+        };
+
+        _mockRepository
+            .Setup(r => r.GetByIdAsync(1))
+            .ReturnsAsync(category);
+
         var result = await _service.GetByIdAsync(1);
 
         Assert.NotNull(result);
@@ -56,65 +55,62 @@ public class CategoryServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task AddAsync_AddsCategory()
+    public async Task GetByIdAsync_ReturnsNull_WhenNotExists()
     {
-        var category = new Category
-        {
-            CategoryName = "Books"
-        };
+        _mockRepository
+            .Setup(r => r.GetByIdAsync(99))
+            .ReturnsAsync((Category?)null);
+
+        var result = await _service.GetByIdAsync(99);
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task AddAsync_CallsRepository()
+    {
+        var category = new Category { CategoryName = "Books" };
 
         await _service.AddAsync(category);
 
-        Assert.Equal(3, await _context.Categories.CountAsync());
+        _mockRepository.Verify(
+            r => r.AddAsync(category),
+            Times.Once);
     }
 
     [Fact]
-    public async Task UpdateAsync_UpdatesCategory()
+    public async Task UpdateAsync_CallsRepository()
     {
-        var category = await _context.Categories.FindAsync(1);
-
-        Assert.NotNull(category);
-
-        category.CategoryName = "Updated Electronics";
+        var category = new Category { CategoryId = 1 };
 
         await _service.UpdateAsync(category);
 
-        var updated = await _context.Categories.FindAsync(1);
-
-        Assert.Equal("Updated Electronics", updated!.CategoryName);
+        _mockRepository.Verify(
+            r => r.UpdateAsync(category),
+            Times.Once);
     }
 
     [Fact]
-    public async Task DeleteAsync_RemovesCategory_WhenNoProductsExist()
+    public async Task DeleteAsync_CallsRepository()
     {
-        var category = await _context.Categories.FindAsync(1);
-
-        Assert.NotNull(category);
+        var category = new Category { CategoryId = 1 };
 
         await _service.DeleteAsync(category);
 
-        Assert.Equal(1, await _context.Categories.CountAsync());
+        _mockRepository.Verify(
+            r => r.DeleteAsync(category),
+            Times.Once);
     }
 
     [Fact]
     public async Task ExistsAsync_ReturnsTrue_WhenCategoryExists()
     {
+        _mockRepository
+            .Setup(r => r.ExistsAsync(1))
+            .ReturnsAsync(true);
+
         var result = await _service.ExistsAsync(1);
 
         Assert.True(result);
-    }
-
-    [Fact]
-    public async Task ExistsAsync_ReturnsFalse_WhenCategoryDoesNotExist()
-    {
-        var result = await _service.ExistsAsync(100);
-
-        Assert.False(result);
-    }
-
-    public void Dispose()
-    {
-        _context.Database.EnsureDeleted();
-        _context.Dispose();
     }
 }

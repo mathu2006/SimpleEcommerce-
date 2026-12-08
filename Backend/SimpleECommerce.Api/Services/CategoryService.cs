@@ -1,15 +1,14 @@
 
 using SimpleECommerce.Api.Interfaces;
 using SimpleECommerce.Api.Models;
-using SimpleECommerce.Api.Repositories;
 
 namespace SimpleECommerce.Api.Services;
 
 public class CategoryService : ICategoryService
 {
-    private readonly CategoryRepository _repository;
+    private readonly ICategoryRepository _repository;
 
-    public CategoryService(CategoryRepository repository)
+    public CategoryService(ICategoryRepository repository)
     {
         _repository = repository;
     }

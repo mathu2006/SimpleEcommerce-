@@ -15,6 +15,14 @@ export class OrdersApiService {
     private authService: AuthService
   ) {}
 
+  private getHeaders(): HttpHeaders {
+    const token = this.authService.getToken();
+
+    return new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
+  }
+
   placeOrder(): Observable<any> {
     const userId = this.authService.getUserId();
     const token = this.authService.getToken();
@@ -23,32 +31,34 @@ export class OrdersApiService {
       throw new Error('Please login before placing an order.');
     }
 
-    const headers = new HttpHeaders({
-      Authorization: `Bearer ${token}`
-    });
-
     return this.http.post(
       `${this.apiUrl}?userId=${userId}`,
       {},
-      { headers }
+      { headers: this.getHeaders() }
     );
   }
 
   getMyOrders(): Observable<any[]> {
     const userId = this.authService.getUserId();
-    const token = this.authService.getToken();
 
-    if (!userId || !token) {
+    if (!userId || !this.authService.getToken()) {
       throw new Error('Please login to view your orders.');
     }
 
-    const headers = new HttpHeaders({
-      Authorization: `Bearer ${token}`
-    });
-
     return this.http.get<any[]>(
       `${this.apiUrl}/${userId}`,
-      { headers }
+      { headers: this.getHeaders() }
+    );
+  }
+
+  getAllOrders(): Observable<any[]> {
+    if (this.authService.getUserRole() !== 'Admin') {
+      throw new Error('Only Admin can view all customer orders.');
+    }
+
+    return this.http.get<any[]>(
+      `${this.apiUrl}/admin/all`,
+      { headers: this.getHeaders() }
     );
   }
 }

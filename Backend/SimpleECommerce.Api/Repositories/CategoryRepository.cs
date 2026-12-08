@@ -1,11 +1,12 @@
 
 using Microsoft.EntityFrameworkCore;
 using SimpleECommerce.Api.Data;
+using SimpleECommerce.Api.Interfaces;
 using SimpleECommerce.Api.Models;
 
 namespace SimpleECommerce.Api.Repositories;
 
-public class CategoryRepository
+public class CategoryRepository : ICategoryRepository
 {
     private readonly ApplicationDbContext _context;
 
@@ -16,8 +17,7 @@ public class CategoryRepository
 
     public async Task<IEnumerable<Category>> GetAllAsync()
     {
-        return await _context.Categories
-            .ToListAsync();
+        return await _context.Categories.ToListAsync();
     }
 
     public async Task<Category?> GetByIdAsync(int id)
@@ -37,7 +37,6 @@ public class CategoryRepository
         _context.Categories.Update(category);
         await _context.SaveChangesAsync();
     }
-
 
     public async Task DeleteAsync(Category category)
     {

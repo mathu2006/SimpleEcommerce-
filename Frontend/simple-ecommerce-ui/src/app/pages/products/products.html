@@ -1,29 +1,88 @@
-﻿<header class="products-header">
+<header class="products-header">
   <div>
     <h1>Our Products</h1>
     <p>Explore our latest collection</p>
   </div>
 
   <div class="header-actions">
-    <a routerLink="/cart" class="cart-link">
-      My Cart ({{ cartCount }})
-    </a>
-    <a routerLink="/orders" class="cart-link">
-      My Orders
-    </a>
-    <a routerLink="/" class="back-home">Back to Home</a>
+    @if (isAdmin) {
+      <a routerLink="/admin" class="cart-link">Back to Dashboard</a>
+      <button class="add-product-btn" (click)="openAddForm()">+ Add Product</button>
+    } @else {
+      <a routerLink="/categories" class="cart-link">Categories</a>
+      <a routerLink="/cart" class="cart-link">My Cart ({{ cartCount }})</a>
+      <a routerLink="/orders" class="cart-link">My Orders</a>
+      <a routerLink="/" class="back-home">Back to Home</a>
+    }
   </div>
 </header>
 
 <section class="products-container">
 
-  @if (isLoading) {
-    <p>Loading products...</p>
+  @if (successMessage) {
+    <p class="success-message">{{ successMessage }}</p>
   }
 
   @if (errorMessage) {
     <p class="error-message">{{ errorMessage }}</p>
-    <button (click)="loadProducts()">Try Again</button>
+  }
+
+  @if (isAdmin && showForm) {
+    <div class="product-form">
+      <h2>{{ editingProductId ? 'Edit Product' : 'Add New Product' }}</h2>
+
+      <div class="form-group">
+        <label>Product Name</label>
+        <input type="text" [(ngModel)]="formData.productName" name="productName">
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea [(ngModel)]="formData.description" name="description"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Price</label>
+        <input type="number" [(ngModel)]="formData.price" name="price">
+      </div>
+
+      <div class="form-group">
+        <label>Category</label>
+        <select [(ngModel)]="formData.categoryId" name="categoryId">
+          <option [ngValue]="0">Select Category</option>
+          @for (category of categories; track category.categoryId) {
+            <option [ngValue]="category.categoryId">{{ category.categoryName }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Product Image</label>
+        <input
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          (change)="onImageSelected($event)"
+        >
+
+        @if (selectedImage) {
+          <p>Selected: {{ selectedImage.name }}</p>
+        } @else if (formData.imageUrl) {
+          <p>Current Image:</p>
+          <img
+            [src]="getImageUrl(formData.imageUrl)"
+            alt="Current product image"
+            style="width: 120px; height: 120px; object-fit: cover;"
+          >
+        }
+      </div>
+
+      <div class="form-actions">
+        <button (click)="saveProduct()" [disabled]="isSaving">
+          {{ isSaving ? 'Saving...' : 'Save Product' }}
+        </button>
+        <button type="button" (click)="closeForm()">Cancel</button>
+      </div>
+    </div>
   }
 
   <input
@@ -33,25 +92,35 @@
     (input)="searchProducts($event)"
   >
 
+  @if (isLoading) {
+    <p>Loading products...</p>
+  }
+
   <div class="product-grid">
     @for (product of filteredProducts; track product.productId) {
       <div class="product-card">
 
         @if (product.imageUrl) {
           <img
-            [src]="product.imageUrl"
+            [src]="getImageUrl(product.imageUrl)"
             [alt]="product.productName"
             class="product-image"
           >
         } @else {
-          <div class="product-image no-image">
-            &#128230;
-          </div>
+          <div class="product-image no-image">&#128230;</div>
         }
 
         <h3>{{ product.productName }}</h3>
         <p class="price">&#8377;{{ product.price }}</p>
-        <button (click)="addToCart(product)">Add to Cart</button>
+
+        @if (isAdmin) {
+          <div class="admin-product-actions">
+            <button (click)="openEditForm(product)">Edit</button>
+            <button (click)="deleteProduct(product)">Delete</button>
+          </div>
+        } @else {
+          <button (click)="addToCart(product)">Add to Cart</button>
+        }
 
       </div>
     } @empty {

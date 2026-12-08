@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -20,7 +19,6 @@ public class OrdersController : ControllerBase
         _context = context;
     }
 
-    // Check logged-in user's identity
     private bool IsCurrentUser(int userId)
     {
         var loggedInUserId = User.FindFirstValue(
@@ -28,6 +26,50 @@ public class OrdersController : ControllerBase
 
         return int.TryParse(loggedInUserId, out var id)
                && id == userId;
+    }
+
+    // GET: api/Orders/admin/all
+    [Authorize(Roles = "Admin")]
+    [HttpGet("admin/all")]
+    public async Task<IActionResult> GetAllOrders()
+    {
+        var orders = await _context.Orders
+            .Include(o => o.User)
+            .Include(o => o.OrderItems)
+                .ThenInclude(oi => oi.Product)
+            .Include(o => o.Payments)
+            .OrderByDescending(o => o.OrderDate)
+            .Select(o => new
+            {
+                o.OrderId,
+                o.UserId,
+                CustomerName = o.User != null ? o.User.FullName : "Unknown",
+                CustomerEmail = o.User != null ? o.User.Email : "",
+                o.OrderDate,
+                o.OrderStatus,
+                o.TotalAmount,
+                Items = o.OrderItems.Select(oi => new
+                {
+                    oi.OrderItemId,
+                    oi.ProductId,
+                    ProductName = oi.Product != null
+                        ? oi.Product.ProductName
+                        : "Product unavailable",
+                    oi.Quantity,
+                    oi.UnitPrice
+                }),
+                Payments = o.Payments.Select(p => new
+                {
+                    p.PaymentId,
+                    p.Amount,
+                    p.PaymentStatus,
+                    p.PaymentDate,
+                    p.PaymentMethod
+                })
+            })
+            .ToListAsync();
+
+        return Ok(orders);
     }
 
     // GET: api/Orders/{userId}
@@ -66,7 +108,8 @@ public class OrdersController : ControllerBase
         if (order == null)
             return NotFound("Order not found.");
 
-        if (!IsCurrentUser(order.UserId))
+        if (!IsCurrentUser(order.UserId) &&
+            !User.IsInRole("Admin"))
             return Forbid();
 
         return Ok(order);
@@ -93,7 +136,6 @@ public class OrdersController : ControllerBase
         if (cart == null || !cart.CartItems.Any())
             return BadRequest("Cart is empty.");
 
-        // Validate product and inventory
         foreach (var item in cart.CartItems)
         {
             if (item.Product is null)
@@ -111,16 +153,13 @@ public class OrdersController : ControllerBase
             }
         }
 
-        // Create order
         var order = new Order
         {
             UserId = userId,
             OrderDate = DateTime.UtcNow,
             OrderStatus = "Pending",
-
             TotalAmount = cart.CartItems.Sum(
                 item => item.Product!.Price * item.Quantity),
-
             OrderItems = cart.CartItems.Select(item => new OrderItem
             {
                 ProductId = item.ProductId,
@@ -129,7 +168,6 @@ public class OrdersController : ControllerBase
             }).ToList()
         };
 
-        // Reduce inventory stock
         foreach (var item in cart.CartItems)
         {
             var inventory = await _context.Inventory
@@ -139,8 +177,6 @@ public class OrdersController : ControllerBase
         }
 
         _context.Orders.Add(order);
-
-        // Clear cart after order creation
         _context.CartItems.RemoveRange(cart.CartItems);
 
         await _context.SaveChangesAsync();

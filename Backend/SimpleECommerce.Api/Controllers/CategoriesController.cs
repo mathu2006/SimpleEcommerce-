@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SimpleECommerce.Api.DTO;
 using SimpleECommerce.Api.Interfaces;
 using SimpleECommerce.Api.Models;
 
@@ -30,14 +31,22 @@ public class CategoriesController : ControllerBase
         var category = await _categoryService.GetByIdAsync(id);
 
         if (category == null)
-            return NotFound();
+            return NotFound("Category not found.");
 
         return Ok(category);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
-    public async Task<IActionResult> Create(Category category)
+    public async Task<IActionResult> Create(CategoryCreateDto dto)
     {
+        var category = new Category
+        {
+            CategoryName = dto.CategoryName,
+            Description = dto.Description,
+            CreatedAt = DateTime.UtcNow
+        };
+
         await _categoryService.AddAsync(category);
 
         return CreatedAtAction(
@@ -46,20 +55,24 @@ public class CategoriesController : ControllerBase
             category);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(int id, Category category)
+    public async Task<IActionResult> Update(int id, CategoryUpdateDto dto)
     {
-        if (id != category.CategoryId)
-            return BadRequest();
+        var category = await _categoryService.GetByIdAsync(id);
 
-        if (!await _categoryService.ExistsAsync(id))
-            return NotFound();
+        if (category == null)
+            return NotFound("Category not found.");
+
+        category.CategoryName = dto.CategoryName;
+        category.Description = dto.Description;
 
         await _categoryService.UpdateAsync(category);
 
         return NoContent();
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

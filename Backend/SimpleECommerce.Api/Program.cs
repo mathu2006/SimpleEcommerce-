@@ -68,7 +68,7 @@ builder.Services.AddAuthorization();
 
 // Register Repositories
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
-builder.Services.AddScoped<CategoryRepository>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 
 // Register Services
 builder.Services.AddScoped<IProductService, ProductService>();
@@ -113,6 +113,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseStaticFiles();
+
 app.UseHttpsRedirection();
 
 app.UseCors("AngularApp");
@@ -125,4 +127,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
 

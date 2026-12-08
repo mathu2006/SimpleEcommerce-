@@ -28,3 +28,6 @@ coverage/
 
 # VS Code
 .vscode/
+
+# Uploaded product images
+**/wwwroot/uploads/

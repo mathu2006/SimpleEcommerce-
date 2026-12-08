@@ -57,6 +57,10 @@ export class AuthService {
     return localStorage.getItem('access_token');
   }
 
+  getUserRole(): string | null {
+    return localStorage.getItem('userRole');
+  }
+
   getUserId(): number | null {
     const userId = localStorage.getItem('userId');
     return userId ? Number(userId) : null;
