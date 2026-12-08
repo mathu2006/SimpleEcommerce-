@@ -1,0 +1,80 @@
+.orders-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 25px 6%;
+  background: #f8f9fa;
+}
+
+.orders-header h1 {
+  margin: 0 0 8px;
+  color: #222;
+}
+
+.orders-header p {
+  margin: 0;
+  color: #666;
+}
+
+.orders-header a,
+.empty-orders a {
+  background: #2563eb;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.orders-container {
+  padding: 35px 6%;
+}
+
+.order-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 22px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.order-info h2 {
+  margin-top: 0;
+  color: #222;
+}
+
+.order-info p {
+  color: #555;
+  margin: 10px 0;
+}
+
+.empty-orders {
+  text-align: center;
+  padding: 50px 20px;
+}
+
+.empty-orders p {
+  color: #666;
+  margin-bottom: 25px;
+}
+
+.error-message {
+  color: #dc2626;
+}
+
+.orders-container button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 6px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .orders-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+}

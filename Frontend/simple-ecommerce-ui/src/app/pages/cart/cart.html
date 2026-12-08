@@ -1,0 +1,81 @@
+﻿<header class="cart-header">
+  <div>
+    <h1>My Shopping Cart</h1>
+    <p>Review your selected products</p>
+  </div>
+  <a routerLink="/products" class="continue-shopping">Continue Shopping</a>
+</header>
+
+<section class="cart-container">
+
+  @if (cartItems.length > 0) {
+    <div class="cart-content">
+
+      <div class="cart-items">
+        @for (item of cartItems; track item.name) {
+          <div class="cart-item">
+
+            @if (item.imageUrl) {
+  <img [src]="item.imageUrl" [alt]="item.name" class="item-image">
+} @else {
+  <div class="item-image" [innerHTML]="item.icon"></div>
+}
+
+            <div class="item-details">
+              <h3>{{ item.name }}</h3>
+              <p>&#8377;{{ item.price }}</p>
+
+              <div class="quantity-controls">
+                <button (click)="decreaseQuantity(item)">-</button>
+                <span>{{ item.quantity }}</span>
+                <button (click)="increaseQuantity(item)">+</button>
+              </div>
+            </div>
+
+            <div class="item-actions">
+              <h3>&#8377;{{ item.price * item.quantity }}</h3>
+              <button class="remove-btn" (click)="removeItem(item)">
+                Remove
+              </button>
+            </div>
+
+          </div>
+        }
+      </div>
+
+      <div class="cart-summary">
+        <h2>Order Summary</h2>
+
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span>&#8377;{{ totalAmount }}</span>
+        </div>
+
+        <div class="summary-row">
+          <span>Delivery</span>
+          <span>Free</span>
+        </div>
+
+        <hr>
+
+        <div class="summary-row total">
+          <span>Total</span>
+          <span>&#8377;{{ totalAmount }}</span>
+        </div>
+
+        <button class="checkout-btn" routerLink="/checkout">Proceed to Checkout</button>
+      </div>
+
+    </div>
+  } @else {
+    <div class="empty-cart">
+      <h2>Your Cart is Empty!</h2>
+      <p>You haven't added any products to your cart yet.</p>
+      <a routerLink="/products" class="shop-now-btn">Start Shopping</a>
+    </div>
+  }
+
+</section>
+
+
+

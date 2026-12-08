@@ -1,0 +1,40 @@
+﻿<header class="orders-header">
+  <div>
+    <h1>My Orders</h1>
+    <p>View your order history</p>
+  </div>
+
+  <a routerLink="/products">Continue Shopping</a>
+</header>
+
+<section class="orders-container">
+
+  @if (isLoading) {
+    <p>Loading your orders...</p>
+  }
+  @else if (errorMessage) {
+    <p class="error-message">{{ errorMessage }}</p>
+    <button (click)="loadOrders()">Try Again</button>
+  }
+  @else if (orders.length === 0) {
+    <div class="empty-orders">
+      <h2>No orders found</h2>
+      <p>You haven't placed any orders yet.</p>
+      <a routerLink="/products">Start Shopping</a>
+    </div>
+  }
+  @else {
+    @for (order of orders; track order.orderId) {
+      <div class="order-card">
+        <div class="order-info">
+          <h2>Order #{{ order.orderId }}</h2>
+          <p>Order Date: {{ order.orderDate | date:'medium' }}</p>
+          <p>Status: {{ order.orderStatus }}</p>
+          <p>Total: &#8377;{{ order.totalAmount }}</p>
+        </div>
+      </div>
+    }
+  }
+
+</section>
+

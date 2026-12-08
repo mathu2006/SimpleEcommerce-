@@ -1,0 +1,124 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background: #f8f9fc;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 8%;
+  background: white;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.navbar h2 {
+  font-size: 27px;
+  color: #202b46;
+  margin: 0;
+}
+
+.navbar h2 span {
+  color: #635bdb;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+nav a {
+  text-decoration: none;
+  color: #344054;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+nav a:hover {
+  color: #635bdb;
+}
+
+nav .register-btn {
+  background: #635bdb;
+  color: white;
+  padding: 12px 22px;
+  border-radius: 8px;
+}
+
+nav .register-btn:hover {
+  background: #5046c5;
+  color: white;
+}
+
+.hero {
+  min-height: 75vh;
+  display: flex;
+  align-items: center;
+  padding: 40px 10%;
+  background: linear-gradient(120deg, #eef0ff, #f9f5ff);
+}
+
+.hero-content {
+  max-width: 650px;
+}
+
+.tagline {
+  color: #635bdb;
+  font-weight: bold;
+  letter-spacing: 2px;
+  font-size: 14px;
+}
+
+.hero h1 {
+  font-size: 58px;
+  line-height: 1.15;
+  color: #202b46;
+  margin: 20px 0;
+}
+
+.description {
+  font-size: 18px;
+  line-height: 1.7;
+  color: #667085;
+  margin-bottom: 35px;
+}
+
+.shop-btn {
+  display: inline-block;
+  background: #635bdb;
+  color: white;
+  text-decoration: none;
+  padding: 16px 32px;
+  border-radius: 8px;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.shop-btn:hover {
+  background: #5046c5;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 650px) {
+  .navbar {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .hero h1 {
+    font-size: 38px;
+  }
+
+  .hero {
+    padding: 40px 7%;
+  }
+}

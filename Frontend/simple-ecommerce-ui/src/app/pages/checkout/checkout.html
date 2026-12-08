@@ -1,0 +1,33 @@
+<header class="checkout-header">
+  <h1>Checkout</h1>
+  <a routerLink="/cart">Back to Cart</a>
+</header>
+
+<section class="checkout-container">
+  <div class="checkout-card">
+    <h2>Order Details</h2>
+    <p>Please confirm your order before placing it.</p>
+
+    @if (errorMessage) {
+      <p class="error-message">{{ errorMessage }}</p>
+    }
+
+    <form (ngSubmit)="placeOrder()">
+      <label>Full Name</label>
+      <input type="text" placeholder="Enter your full name" required>
+
+      <label>Email Address</label>
+      <input type="email" placeholder="Enter your email" required>
+
+      <label>Delivery Address</label>
+      <textarea placeholder="Enter your delivery address" required></textarea>
+
+      <label>Phone Number</label>
+      <input type="tel" placeholder="Enter your phone number" required>
+
+      <button type="submit" [disabled]="isLoading">
+        {{ isLoading ? 'Placing Order...' : 'Place Order' }}
+      </button>
+    </form>
+  </div>
+</section>
