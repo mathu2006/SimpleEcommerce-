@@ -8,8 +8,6 @@ import { Cart } from './pages/cart/cart';
 import { Checkout } from './pages/checkout/checkout';
 import { Orders } from './pages/orders/orders';
 import { Categories } from './pages/categories/categories';
-import { AdminDashboard } from './pages/admin-dashboard/admin-dashboard';
-import { AdminOrders } from './pages/admin-orders/admin-orders';
 
 import { authGuard } from './guards/auth.guard';
 import { adminGuard } from './guards/admin.guard';
@@ -21,13 +19,21 @@ export const routes: Routes = [
 
   {
     path: 'admin',
-    component: AdminDashboard,
-    canActivate: [adminGuard]
-  },
-  {
-    path: 'admin/orders',
-    component: AdminOrders,
-    canActivate: [adminGuard]
+    canActivate: [adminGuard],
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./pages/admin-dashboard/admin-dashboard')
+            .then(m => m.AdminDashboard)
+      },
+      {
+        path: 'orders',
+        loadComponent: () =>
+          import('./pages/admin-orders/admin-orders')
+            .then(m => m.AdminOrders)
+      }
+    ]
   },
 
   { path: 'products', component: Products, canActivate: [authGuard] },
