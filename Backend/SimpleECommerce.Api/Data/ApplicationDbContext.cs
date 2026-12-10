@@ -33,7 +33,7 @@ public class ApplicationDbContext : DbContext
             entity.HasIndex(e => e.Email).IsUnique();
             entity.Property(e => e.PasswordHash).HasMaxLength(255).IsRequired();
             entity.Property(e => e.Role).HasMaxLength(20).HasDefaultValue("Customer");
-            entity.Property(e => e.CreatedAt).HasDefaultValueSql("GETDATE()");
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
         });
 
         modelBuilder.Entity<Category>(entity =>
@@ -42,7 +42,7 @@ public class ApplicationDbContext : DbContext
             entity.Property(e => e.CategoryName).HasMaxLength(100).IsRequired();
             entity.HasIndex(e => e.CategoryName).IsUnique();
             entity.Property(e => e.Description).HasMaxLength(500);
-            entity.Property(e => e.CreatedAt).HasDefaultValueSql("GETDATE()");
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
         });
 
         modelBuilder.Entity<Product>(entity =>
@@ -63,7 +63,7 @@ public class ApplicationDbContext : DbContext
             entity.HasKey(e => e.InventoryId);
             entity.HasIndex(e => e.ProductId).IsUnique();
             entity.Property(e => e.Quantity).HasDefaultValue(0);
-            entity.Property(e => e.LastUpdated).HasDefaultValueSql("GETDATE()");
+            entity.Property(e => e.LastUpdated).HasDefaultValueSql("CURRENT_TIMESTAMP");
             entity.ToTable(t => t.HasCheckConstraint("CK_Inventory_Quantity", "[Quantity] >= 0"));
 
             entity.HasOne(e => e.Product)
@@ -75,7 +75,7 @@ public class ApplicationDbContext : DbContext
         {
             entity.HasKey(e => e.CartId);
             entity.HasIndex(e => e.UserId).IsUnique();
-            entity.Property(e => e.CreatedAt).HasDefaultValueSql("GETDATE()");
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
 
             entity.HasOne(e => e.User)
                 .WithOne(e => e.Cart)
@@ -87,7 +87,7 @@ public class ApplicationDbContext : DbContext
             entity.HasKey(e => e.CartItemId);
             entity.HasIndex(e => new { e.CartId, e.ProductId }).IsUnique();
             entity.Property(e => e.Quantity).HasDefaultValue(1);
-            entity.Property(e => e.AddedAt).HasDefaultValueSql("GETDATE()");
+            entity.Property(e => e.AddedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
             entity.ToTable(t => t.HasCheckConstraint("CK_CartItems_Quantity", "[Quantity] > 0"));
 
             entity.HasOne(e => e.Cart)
@@ -102,7 +102,11 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Order>(entity =>
         {
             entity.HasKey(e => e.OrderId);
-            entity.Property(e => e.OrderDate).HasDefaultValueSql("GETDATE()");
+            entity.Property(e => e.FullName).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.Email).HasMaxLength(150).IsRequired();
+            entity.Property(e => e.DeliveryAddress).HasMaxLength(500).IsRequired();
+            entity.Property(e => e.PhoneNumber).HasMaxLength(15).IsRequired();
+            entity.Property(e => e.OrderDate).HasDefaultValueSql("CURRENT_TIMESTAMP");
             entity.Property(e => e.TotalAmount).HasColumnType("decimal(10,2)");
             entity.Property(e => e.OrderStatus).HasMaxLength(30).HasDefaultValue("Pending");
             entity.ToTable(t => t.HasCheckConstraint("CK_Orders_TotalAmount", "[TotalAmount] >= 0"));
@@ -138,7 +142,7 @@ public class ApplicationDbContext : DbContext
             entity.Property(e => e.PaymentMethod).HasMaxLength(50).IsRequired();
             entity.Property(e => e.PaymentStatus).HasMaxLength(30).HasDefaultValue("Pending");
             entity.Property(e => e.TransactionId).HasMaxLength(100);
-            entity.Property(e => e.PaymentDate).HasDefaultValueSql("GETDATE()");
+            entity.Property(e => e.PaymentDate).HasDefaultValueSql("CURRENT_TIMESTAMP");
             entity.ToTable(t => t.HasCheckConstraint("CK_Payments_Amount", "[Amount] > 0"));
 
             entity.HasOne(e => e.Order)

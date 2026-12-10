@@ -1,4 +1,4 @@
-﻿<header class="orders-header">
+<header class="orders-header">
   <div>
     <h1>My Orders</h1>
     <p>View your order history</p>
@@ -26,15 +26,58 @@
   @else {
     @for (order of orders; track order.orderId) {
       <div class="order-card">
+
         <div class="order-info">
           <h2>Order #{{ order.orderId }}</h2>
           <p>Order Date: {{ order.orderDate | date:'medium' }}</p>
-          <p>Status: {{ order.orderStatus }}</p>
-          <p>Total: &#8377;{{ order.totalAmount }}</p>
+          <p>
+            Status:
+            <strong>{{ order.orderStatus }}</strong>
+          </p>
+          <p>
+            Total:
+            <strong>{{ order.totalAmount | currency:'INR':'symbol':'1.2-2' }}</strong>
+          </p>
         </div>
+
+        <div class="delivery-details">
+          <h3>Delivery Details</h3>
+          <p><strong>Name:</strong> {{ order.fullName }}</p>
+          <p><strong>Email:</strong> {{ order.email }}</p>
+          <p><strong>Address:</strong> {{ order.deliveryAddress }}</p>
+          <p><strong>Phone:</strong> {{ order.phoneNumber }}</p>
+        </div>
+
+        <div class="ordered-items">
+          <h3>Ordered Products</h3>
+
+          @for (item of order.orderItems; track item.orderItemId) {
+            <div class="ordered-item">
+              <p>{{ item.product?.productName ?? 'Product unavailable' }}</p>
+              <p>Quantity: {{ item.quantity }}</p>
+              <p>Unit Price: {{ item.unitPrice | currency:'INR':'symbol':'1.2-2' }}</p>
+              <p>
+                Subtotal:
+                {{ item.unitPrice * item.quantity | currency:'INR':'symbol':'1.2-2' }}
+              </p>
+            </div>
+          }
+        </div>
+
+        <div class="payment-details">
+          <h3>Payment Details</h3>
+
+          @for (payment of order.payments; track payment.paymentId) {
+            <div>
+              <p><strong>Method:</strong> {{ payment.paymentMethod }}</p>
+              <p><strong>Payment Status:</strong> {{ payment.paymentStatus }}</p>
+              <p><strong>Amount:</strong> {{ payment.amount | currency:'INR':'symbol':'1.2-2' }}</p>
+            </div>
+          }
+        </div>
+
       </div>
     }
   }
 
 </section>
-

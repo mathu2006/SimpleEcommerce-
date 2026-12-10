@@ -73,6 +73,7 @@ builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 // Register Services
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IPaymentSimulator, PaymentSimulator>();
 
 // Register Entity Framework Core and SQL Server
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -127,5 +128,3 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
-
-

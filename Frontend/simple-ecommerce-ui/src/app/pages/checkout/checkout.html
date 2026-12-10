@@ -5,25 +5,77 @@
 
 <section class="checkout-container">
   <div class="checkout-card">
-    <h2>Order Details</h2>
-    <p>Please confirm your order before placing it.</p>
+    <h2>Delivery & Payment Details</h2>
+    <p>Enter your details to complete your order.</p>
 
     @if (errorMessage) {
       <p class="error-message">{{ errorMessage }}</p>
     }
 
-    <form (ngSubmit)="placeOrder()">
-      <label>Full Name</label>
-      <input type="text" placeholder="Enter your full name" required>
+    <form [formGroup]="checkoutForm" (ngSubmit)="placeOrder()">
 
-      <label>Email Address</label>
-      <input type="email" placeholder="Enter your email" required>
+      <label for="fullName">Full Name</label>
+      <input
+        id="fullName"
+        type="text"
+        formControlName="fullName"
+        placeholder="Enter your full name">
+      @if (checkoutForm.controls.fullName.touched && checkoutForm.controls.fullName.invalid) {
+        <small class="error-message">Please enter a valid full name.</small>
+      }
+
+      <label for="email">Email Address</label>
+      <input
+        id="email"
+        type="email"
+        formControlName="email"
+        placeholder="Enter your email">
+      @if (checkoutForm.controls.email.touched && checkoutForm.controls.email.invalid) {
+        <small class="error-message">Enter a valid email address.</small>
+      }
 
       <label>Delivery Address</label>
-      <textarea placeholder="Enter your delivery address" required></textarea>
+      <div formArrayName="addressLines">
+        @for (address of addressLines.controls; track $index) {
+          <div class="address-line">
+            <input
+              type="text"
+              [formControlName]="$index"
+              placeholder="Address line {{ $index + 1 }}">
+            <button
+              type="button"
+              class="remove-address-button"
+              (click)="removeAddressLine($index)"
+              [disabled]="addressLines.length === 1">
+              Remove
+            </button>
+          </div>
+          @if (address.touched && address.invalid) {
+            <small class="error-message">Address line cannot be empty.</small>
+          }
+        }
+      </div>
 
-      <label>Phone Number</label>
-      <input type="tel" placeholder="Enter your phone number" required>
+      <button type="button" class="add-address-button" (click)="addAddressLine()">
+        + Add Address Line
+      </button>
+
+      <label for="phoneNumber">Phone Number</label>
+      <input
+        id="phoneNumber"
+        type="tel"
+        formControlName="phoneNumber"
+        placeholder="Enter 10-digit Indian mobile number">
+      @if (checkoutForm.controls.phoneNumber.touched && checkoutForm.controls.phoneNumber.invalid) {
+        <small class="error-message">Enter a valid Indian mobile number.</small>
+      }
+
+      <label for="paymentMethod">Payment Method</label>
+      <select id="paymentMethod" formControlName="paymentMethod">
+        <option value="UPI">UPI</option>
+        <option value="Card">Credit / Debit Card</option>
+        <option value="CashOnDelivery">Cash on Delivery</option>
+      </select>
 
       <button type="submit" [disabled]="isLoading">
         {{ isLoading ? 'Placing Order...' : 'Place Order' }}

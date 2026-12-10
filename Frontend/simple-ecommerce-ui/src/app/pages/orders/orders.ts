@@ -1,16 +1,16 @@
-﻿import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DatePipe } from '@angular/common';
-import { OrdersApiService } from '../../services/orders-api';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import { OrdersApiService, Order } from '../../services/orders-api';
 
 @Component({
   selector: 'app-orders',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, CurrencyPipe],
   templateUrl: './orders.html',
   styleUrl: './orders.css',
 })
 export class Orders implements OnInit {
-  orders: any[] = [];
+  orders: Order[] = [];
   isLoading = false;
   errorMessage = '';
 
@@ -30,7 +30,6 @@ export class Orders implements OnInit {
 
     this.ordersApi.getMyOrders().subscribe({
       next: (data) => {
-        console.log('Orders received:', data);
         this.orders = data;
         this.isLoading = false;
         this.cdr.detectChanges();
