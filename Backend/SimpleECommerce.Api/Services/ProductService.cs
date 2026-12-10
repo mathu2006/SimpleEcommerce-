@@ -1,4 +1,4 @@
-
+using SimpleECommerce.Api.DTO;
 using SimpleECommerce.Api.Interfaces;
 using SimpleECommerce.Api.Models;
 
@@ -14,32 +14,23 @@ public class ProductService : IProductService
     }
 
     public async Task<IEnumerable<Product>> GetAllAsync()
-    {
-        return await _repository.GetAllAsync();
-    }
+        => await _repository.GetAllAsync();
 
     public async Task<Product?> GetByIdAsync(int id)
-    {
-        return await _repository.GetByIdAsync(id);
-    }
+        => await _repository.GetByIdAsync(id);
+
+    public async Task<PagedResult<Product>> SearchAsync(ProductSearchDto request)
+        => await _repository.SearchAsync(request);
 
     public async Task AddAsync(Product product)
-    {
-        await _repository.AddAsync(product);
-    }
+        => await _repository.AddAsync(product);
 
     public async Task UpdateAsync(Product product)
-    {
-        await _repository.UpdateAsync(product);
-    }
+        => await _repository.UpdateAsync(product);
 
     public async Task DeleteAsync(Product product)
-    {
-        await _repository.DeleteAsync(product);
-    }
+        => await _repository.DeleteAsync(product);
 
     public async Task<bool> ExistsAsync(int id)
-    {
-        return await _repository.ExistsAsync(id);
-    }
+        => await _repository.ExistsAsync(id);
 }

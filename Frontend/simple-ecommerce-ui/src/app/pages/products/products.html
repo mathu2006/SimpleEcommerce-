@@ -85,12 +85,77 @@
     </div>
   }
 
-  <input
-    type="text"
-    placeholder="Search products..."
-    class="search-box"
-    (input)="searchProducts($event)"
-  >
+  <div class="product-filters">
+    <div class="form-group">
+      <label for="productSearch">Search Products</label>
+      <input
+        id="productSearch"
+        type="text"
+        placeholder="Search by product name..."
+        class="search-box"
+        [(ngModel)]="searchTerm"
+        (input)="searchProducts($event)"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="categoryFilter">Category</label>
+      <select
+        id="categoryFilter"
+        [(ngModel)]="selectedCategoryId"
+        name="filterCategory"
+      >
+        <option [ngValue]="null">All Categories</option>
+        @for (category of categories; track category.categoryId) {
+          <option [ngValue]="category.categoryId">{{ category.categoryName }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="minPrice">Minimum Price</label>
+      <input
+        id="minPrice"
+        type="number"
+        min="0"
+        placeholder="Min price"
+        [(ngModel)]="minPrice"
+        name="minPrice"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="maxPrice">Maximum Price</label>
+      <input
+        id="maxPrice"
+        type="number"
+        min="0"
+        placeholder="Max price"
+        [(ngModel)]="maxPrice"
+        name="maxPrice"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="sortBy">Sort By</label>
+      <select id="sortBy" [(ngModel)]="sortBy" name="sortBy">
+        <option value="productId">Default</option>
+        <option value="name">Product Name</option>
+        <option value="price">Price</option>
+        <option value="createdAt">Date Added</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="sortOrder">Sort Order</label>
+      <select id="sortOrder" [(ngModel)]="sortOrder" name="sortOrder">
+        <option value="asc">Ascending</option>
+        <option value="desc">Descending</option>
+      </select>
+    </div>
+
+    <button type="button" (click)="applyFilters()">Apply Filters</button>
+  </div>
 
   @if (isLoading) {
     <p>Loading products...</p>
@@ -129,5 +194,26 @@
       }
     }
   </div>
-</section>
 
+  @if (totalPages > 0) {
+    <div class="pagination">
+      <button
+        type="button"
+        (click)="changePage(currentPage - 1)"
+        [disabled]="currentPage <= 1"
+      >
+        Previous
+      </button>
+
+      <span>Page {{ currentPage }} of {{ totalPages }} ({{ totalRecords }} products)</span>
+
+      <button
+        type="button"
+        (click)="changePage(currentPage + 1)"
+        [disabled]="currentPage >= totalPages"
+      >
+        Next
+      </button>
+    </div>
+  }
+</section>

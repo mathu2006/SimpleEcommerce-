@@ -3,7 +3,11 @@ import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 
 import { Cart } from '../../services/cart';
-import { ProductService, ProductRequest } from '../../services/product';
+import {
+  ProductService,
+  ProductRequest,
+  ProductSearchRequest
+} from '../../services/product';
 import { CartApiService } from '../../services/cart-api';
 import { AuthService } from '../../services/auth';
 import { CategoryService } from '../../services/category';
@@ -19,8 +23,20 @@ import { Category } from '../../models/category';
 export class Products implements OnInit {
 
   searchTerm = '';
+  selectedCategoryId: number | null = null;
+  minPrice: number | null = null;
+  maxPrice: number | null = null;
+  sortBy = 'productId';
+  sortOrder = 'asc';
+
   products: Product[] = [];
   categories: Category[] = [];
+
+  currentPage = 1;
+  pageSize = 10;
+  totalRecords = 0;
+  totalPages = 0;
+
   errorMessage = '';
   successMessage = '';
   isLoading = false;
@@ -48,6 +64,8 @@ export class Products implements OnInit {
 
     if (this.isAdmin) {
       this.loadCategories();
+    } else {
+      this.loadCategories();
     }
   }
 
@@ -65,14 +83,28 @@ export class Products implements OnInit {
     this.isLoading = true;
     this.errorMessage = '';
 
-    this.productService.getProducts().subscribe({
-      next: (data) => {
-        this.products = data;
+    const request: ProductSearchRequest = {
+      searchTerm: this.searchTerm.trim() || undefined,
+      categoryId: this.selectedCategoryId || undefined,
+      minPrice: this.minPrice ?? undefined,
+      maxPrice: this.maxPrice ?? undefined,
+      sortBy: this.sortBy,
+      sortOrder: this.sortOrder,
+      pageNumber: this.currentPage,
+      pageSize: this.pageSize
+    };
+
+    this.productService.searchProducts(request).subscribe({
+      next: (result) => {
+        this.products = result.items;
+        this.totalRecords = result.totalRecords;
+        this.currentPage = result.pageNumber;
+        this.totalPages = result.totalPages;
         this.isLoading = false;
         this.cdr.detectChanges();
       },
       error: (error) => {
-        console.error('Products API error:', error);
+        console.error('Products search API error:', error);
         this.errorMessage = 'Unable to load products. Please try again.';
         this.isLoading = false;
         this.cdr.detectChanges();
@@ -95,9 +127,7 @@ export class Products implements OnInit {
   }
 
   get filteredProducts(): Product[] {
-    return this.products.filter(product =>
-      product.productName.toLowerCase().includes(this.searchTerm.toLowerCase())
-    );
+    return this.products;
   }
 
   get cartCount(): number {
@@ -110,11 +140,45 @@ export class Products implements OnInit {
   searchProducts(event: Event): void {
     const input = event.target as HTMLInputElement;
     this.searchTerm = input.value;
+    this.currentPage = 1;
+    this.loadProducts();
+  }
+
+  applyFilters(): void {
+    if (
+      this.minPrice !== null &&
+      this.maxPrice !== null &&
+      this.minPrice > this.maxPrice
+    ) {
+      this.errorMessage = 'Minimum price cannot be greater than maximum price.';
+      return;
+    }
+
+    if (
+      (this.minPrice !== null && this.minPrice < 0) ||
+      (this.maxPrice !== null && this.maxPrice < 0)
+    ) {
+      this.errorMessage = 'Price cannot be negative.';
+      return;
+    }
+
+    this.currentPage = 1;
+    this.loadProducts();
+  }
+
+  changePage(page: number): void {
+    if (page < 1 || page > this.totalPages) {
+      return;
+    }
+
+    this.currentPage = page;
+    this.loadProducts();
   }
 
   openAddForm(): void {
     this.editingProductId = null;
     this.formData = this.emptyForm();
+    this.selectedImage = null;
     this.showForm = true;
     this.errorMessage = '';
     this.successMessage = '';
@@ -129,6 +193,7 @@ export class Products implements OnInit {
       categoryId: product.categoryId,
       imageUrl: product.imageUrl || ''
     };
+    this.selectedImage = null;
     this.showForm = true;
     this.errorMessage = '';
     this.successMessage = '';
@@ -137,6 +202,7 @@ export class Products implements OnInit {
   closeForm(): void {
     this.showForm = false;
     this.editingProductId = null;
+    this.selectedImage = null;
     this.formData = this.emptyForm();
   }
 
@@ -169,6 +235,7 @@ export class Products implements OnInit {
     if (imageUrl.startsWith('http')) return imageUrl;
     return `http://localhost:5066${imageUrl}`;
   }
+
   saveProduct(): void {
     if (
       !this.formData.productName.trim() ||
@@ -213,6 +280,7 @@ export class Products implements OnInit {
       });
     }
   }
+
   private saveSuccess(message: string): void {
     this.isSaving = false;
     this.successMessage = message;
@@ -266,4 +334,3 @@ export class Products implements OnInit {
     });
   }
 }
-

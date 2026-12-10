@@ -1,6 +1,7 @@
 
 using Moq;
 using SimpleECommerce.Api.Interfaces;
+using SimpleECommerce.Api.DTO;
 using SimpleECommerce.Api.Models;
 using SimpleECommerce.Api.Services;
 
@@ -113,5 +114,41 @@ public class ProductServiceTests
         var result = await _service.ExistsAsync(1);
 
         Assert.True(result);
+    }
+
+    [Fact]
+    public async Task SearchAsync_CallsRepositoryAndReturnsPagedResult()
+    {
+        var request = new ProductSearchDto
+        {
+            SearchTerm = "Laptop",
+            PageNumber = 1,
+            PageSize = 10
+        };
+
+        var expected = new PagedResult<Product>
+        {
+            Items = new List<Product>
+            {
+                new() { ProductId = 1, ProductName = "Laptop", Price = 45000 }
+            },
+            TotalRecords = 1,
+            PageNumber = 1,
+            PageSize = 10,
+            TotalPages = 1
+        };
+
+        _mockRepository
+            .Setup(r => r.SearchAsync(request))
+            .ReturnsAsync(expected);
+
+        var result = await _service.SearchAsync(request);
+
+        Assert.Single(result.Items);
+        Assert.Equal(1, result.TotalRecords);
+
+        _mockRepository.Verify(
+            r => r.SearchAsync(request),
+            Times.Once);
     }
 }

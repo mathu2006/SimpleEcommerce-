@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Product } from '../models/product';
 
@@ -9,6 +9,25 @@ export interface ProductRequest {
   price: number;
   categoryId: number;
   imageUrl?: string;
+}
+
+export interface ProductSearchRequest {
+  searchTerm?: string;
+  categoryId?: number;
+  minPrice?: number;
+  maxPrice?: number;
+  sortBy?: string;
+  sortOrder?: string;
+  pageNumber?: number;
+  pageSize?: number;
+}
+
+export interface PagedResult<T> {
+  items: T[];
+  totalRecords: number;
+  pageNumber: number;
+  pageSize: number;
+  totalPages: number;
 }
 
 @Injectable({
@@ -22,6 +41,21 @@ export class ProductService {
 
   getProducts(): Observable<Product[]> {
     return this.http.get<Product[]>(this.apiUrl);
+  }
+
+  searchProducts(request: ProductSearchRequest): Observable<PagedResult<Product>> {
+    let params = new HttpParams();
+
+    Object.entries(request).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        params = params.set(key, value.toString());
+      }
+    });
+
+    return this.http.get<PagedResult<Product>>(
+      `${this.apiUrl}/search`,
+      { params }
+    );
   }
 
   addProduct(product: ProductRequest): Observable<Product> {

@@ -22,6 +22,13 @@ describe('Products', () => {
           provide: ProductService,
           useValue: {
             getProducts: () => of([]),
+            searchProducts: () => of({
+              items: [],
+              totalRecords: 0,
+              pageNumber: 1,
+              pageSize: 10,
+              totalPages: 0
+            }),
             addProduct: () => of({}),
             updateProduct: () => of(void 0),
             deleteProduct: () => of(void 0),

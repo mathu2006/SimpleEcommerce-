@@ -1,6 +1,6 @@
-
 using Microsoft.EntityFrameworkCore;
 using SimpleECommerce.Api.Data;
+using SimpleECommerce.Api.DTO;
 using SimpleECommerce.Api.Models;
 using SimpleECommerce.Api.Repositories;
 
@@ -18,33 +18,52 @@ public class ProductRepositoryTests : IDisposable
             .Options;
 
         _context = new ApplicationDbContext(options);
-
         _repository = new ProductRepository(_context);
 
-        var category = new Category
+        var electronics = new Category
         {
             CategoryId = 1,
             CategoryName = "Electronics"
         };
 
-        _context.Categories.Add(category);
+        var accessories = new Category
+        {
+            CategoryId = 2,
+            CategoryName = "Accessories"
+        };
+
+        _context.Categories.AddRange(electronics, accessories);
 
         _context.Products.AddRange(
             new Product
             {
                 ProductId = 1,
                 ProductName = "Laptop",
+                Description = "Gaming laptop",
                 Price = 50000,
                 CategoryId = 1,
-                Category = category
+                Category = electronics,
+                CreatedAt = new DateTime(2026, 1, 1)
             },
             new Product
             {
                 ProductId = 2,
                 ProductName = "Mouse",
+                Description = "Wireless mouse",
                 Price = 500,
-                CategoryId = 1,
-                Category = category
+                CategoryId = 2,
+                Category = accessories,
+                CreatedAt = new DateTime(2026, 2, 1)
+            },
+            new Product
+            {
+                ProductId = 3,
+                ProductName = "Keyboard",
+                Description = "Mechanical keyboard",
+                Price = 1500,
+                CategoryId = 2,
+                Category = accessories,
+                CreatedAt = new DateTime(2026, 3, 1)
             });
 
         _context.SaveChanges();
@@ -55,7 +74,7 @@ public class ProductRepositoryTests : IDisposable
     {
         var result = await _repository.GetAllAsync();
 
-        Assert.Equal(2, result.Count());
+        Assert.Equal(3, result.Count());
     }
 
     [Fact]
@@ -82,14 +101,14 @@ public class ProductRepositoryTests : IDisposable
     {
         var product = new Product
         {
-            ProductName = "Keyboard",
-            Price = 1000,
+            ProductName = "Monitor",
+            Price = 10000,
             CategoryId = 1
         };
 
         await _repository.AddAsync(product);
 
-        Assert.Equal(3, await _context.Products.CountAsync());
+        Assert.Equal(4, await _context.Products.CountAsync());
     }
 
     [Fact]
@@ -117,7 +136,7 @@ public class ProductRepositoryTests : IDisposable
 
         await _repository.DeleteAsync(product);
 
-        Assert.Equal(1, await _context.Products.CountAsync());
+        Assert.Equal(2, await _context.Products.CountAsync());
     }
 
     [Fact]
@@ -134,6 +153,76 @@ public class ProductRepositoryTests : IDisposable
         var result = await _repository.ExistsAsync(100);
 
         Assert.False(result);
+    }
+
+    [Fact]
+    public async Task SearchAsync_FiltersByProductName()
+    {
+        var result = await _repository.SearchAsync(new ProductSearchDto
+        {
+            SearchTerm = "laptop"
+        });
+
+        Assert.Single(result.Items);
+        Assert.Equal("Laptop", result.Items.First().ProductName);
+    }
+
+    [Fact]
+    public async Task SearchAsync_FiltersByCategory()
+    {
+        var result = await _repository.SearchAsync(new ProductSearchDto
+        {
+            CategoryId = 2
+        });
+
+        Assert.Equal(2, result.TotalRecords);
+        Assert.All(result.Items, product =>
+            Assert.Equal(2, product.CategoryId));
+    }
+
+    [Fact]
+    public async Task SearchAsync_FiltersByPriceRange()
+    {
+        var result = await _repository.SearchAsync(new ProductSearchDto
+        {
+            MinPrice = 500,
+            MaxPrice = 1500
+        });
+
+        Assert.Equal(2, result.TotalRecords);
+        Assert.All(result.Items, product =>
+            Assert.InRange(product.Price, 500, 1500));
+    }
+
+    [Fact]
+    public async Task SearchAsync_SortsByPriceDescending()
+    {
+        var result = await _repository.SearchAsync(new ProductSearchDto
+        {
+            SortBy = "price",
+            SortOrder = "desc"
+        });
+
+        var prices = result.Items.Select(p => p.Price).ToList();
+
+        Assert.Equal(new decimal[] { 50000, 1500, 500 }, prices);
+    }
+
+    [Fact]
+    public async Task SearchAsync_ReturnsCorrectPage()
+    {
+        var result = await _repository.SearchAsync(new ProductSearchDto
+        {
+            PageNumber = 2,
+            PageSize = 2
+        });
+
+        Assert.Equal(3, result.TotalRecords);
+        Assert.Equal(2, result.PageNumber);
+        Assert.Equal(2, result.PageSize);
+        Assert.Equal(2, result.TotalPages);
+        Assert.Single(result.Items);
+        Assert.Equal("Keyboard", result.Items.First().ProductName);
     }
 
     public void Dispose()

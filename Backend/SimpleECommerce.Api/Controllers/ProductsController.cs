@@ -33,6 +33,26 @@ public class ProductsController : ControllerBase
         var products = await _productService.GetAllAsync();
         return Ok(products);
     }
+    [HttpGet("search")]
+    public async Task<IActionResult> Search([FromQuery] ProductSearchDto request)
+    {
+        if (request.MinPrice.HasValue && request.MinPrice.Value < 0)
+            return BadRequest("Minimum price cannot be negative.");
+
+        if (request.MaxPrice.HasValue && request.MaxPrice.Value < 0)
+            return BadRequest("Maximum price cannot be negative.");
+
+        if (request.MinPrice.HasValue &&
+            request.MaxPrice.HasValue &&
+            request.MinPrice.Value > request.MaxPrice.Value)
+        {
+            return BadRequest("Minimum price cannot be greater than maximum price.");
+        }
+
+        var products = await _productService.SearchAsync(request);
+
+        return Ok(products);
+    }
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
@@ -146,5 +166,3 @@ public class ProductsController : ControllerBase
         return Ok(new { imageUrl = $"/uploads/{fileName}" });
     }
 }
-
-
