@@ -1,0 +1,162 @@
+<div class="inventory-page">
+
+  <header class="page-header">
+    <div>
+      <a routerLink="/admin" class="back-link">? Back to Dashboard</a>
+      <h1>Inventory Management</h1>
+      <p>Monitor product stock and update inventory quantities.</p>
+    </div>
+
+    <button class="refresh-button" (click)="loadInventory()" [disabled]="loading()">
+      Refresh Inventory
+    </button>
+  </header>
+
+  @if (successMessage()) {
+    <div class="success-message">{{ successMessage() }}</div>
+  }
+
+  @if (errorMessage()) {
+    <div class="error-message">{{ errorMessage() }}</div>
+  }
+
+  <section class="summary-grid">
+    <div class="summary-card">
+      <span class="summary-label">TOTAL PRODUCTS</span>
+      <h2>{{ inventory().length }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <span class="summary-label">TOTAL STOCK UNITS</span>
+      <h2>{{ totalStockUnits() }}</h2>
+    </div>
+
+    <div class="summary-card warning-card">
+      <span class="summary-label">LOW STOCK</span>
+      <h2>{{ lowStockItems().length }}</h2>
+    </div>
+
+    <div class="summary-card danger-card">
+      <span class="summary-label">OUT OF STOCK</span>
+      <h2>{{ outOfStockItems().length }}</h2>
+    </div>
+  </section>
+
+  @if (selectedProduct(); as product) {
+    <section class="adjustment-card">
+      <div class="adjustment-heading">
+        <div>
+          <h2>Adjust Stock</h2>
+          <p>{{ product.productName }} — Current stock: {{ product.quantity }}</p>
+        </div>
+
+        <button type="button" class="close-button" (click)="closeAdjustment()">
+          Close
+        </button>
+      </div>
+
+      <div class="adjustment-form">
+        <div class="quantity-field">
+          <label for="quantityChange">Quantity</label>
+          <input
+            id="quantityChange"
+            type="number"
+            min="1"
+            step="1"
+            [value]="quantityChange()"
+            (input)="updateQuantityChange(+$any($event.target).value)"
+          >
+        </div>
+
+        <div class="adjustment-actions">
+          <button
+            type="button"
+            class="increase-button"
+            [disabled]="saving()"
+            (click)="adjustStock('increase')"
+          >
+            {{ saving() ? 'Updating...' : 'Increase Stock' }}
+          </button>
+
+          <button
+            type="button"
+            class="decrease-button"
+            [disabled]="saving()"
+            (click)="adjustStock('decrease')"
+          >
+            {{ saving() ? 'Updating...' : 'Decrease Stock' }}
+          </button>
+
+          <button type="button" class="cancel-button" (click)="closeAdjustment()">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </section>
+  }
+
+  <section class="inventory-section">
+    <div class="section-heading">
+      <div>
+        <h2>Product Stock</h2>
+        <p>Current stock quantity for each product.</p>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="message-state">Loading inventory...</div>
+    } @else if (inventory().length === 0) {
+      <div class="message-state">No inventory records found.</div>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>PRODUCT ID</th>
+              <th>PRODUCT NAME</th>
+              <th>CATEGORY</th>
+              <th>AVAILABLE STOCK</th>
+              <th>STATUS</th>
+              <th>LAST UPDATED</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (item of inventory(); track item.productId) {
+              <tr>
+                <td>#{{ item.productId }}</td>
+                <td><strong>{{ item.productName }}</strong></td>
+                <td>{{ item.categoryName || 'N/A' }}</td>
+                <td class="quantity">{{ item.quantity }}</td>
+                <td>
+                  <span
+                    class="stock-badge"
+                    [ngClass]="{
+                      'in-stock': item.quantity > 5,
+                      'low-stock': item.quantity > 0 && item.quantity <= 5,
+                      'out-of-stock': item.quantity === 0
+                    }"
+                  >
+                    {{ getStockStatus(item.quantity) }}
+                  </span>
+                </td>
+                <td>{{ item.lastUpdated | date:'dd MMM yyyy, h:mm a' }}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="adjust-button"
+                    (click)="selectProduct(item)"
+                  >
+                    Adjust Stock
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+</div>

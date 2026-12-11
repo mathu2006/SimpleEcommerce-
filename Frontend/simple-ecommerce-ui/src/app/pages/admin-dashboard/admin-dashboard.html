@@ -10,23 +10,28 @@
 
     <nav class="sidebar-nav">
       <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
-        <span class="nav-icon">?</span>
+        <span class="nav-icon">D</span>
         Dashboard
       </a>
 
       <a routerLink="/products">
-        <span class="nav-icon">?</span>
+        <span class="nav-icon">P</span>
         Products
       </a>
 
       <a routerLink="/categories">
-        <span class="nav-icon">?</span>
+        <span class="nav-icon">C</span>
         Categories
       </a>
 
       <a routerLink="/admin/orders" routerLinkActive="active">
-        <span class="nav-icon">?</span>
+        <span class="nav-icon">O</span>
         Orders
+      </a>
+
+      <a routerLink="/admin/inventory" routerLinkActive="active">
+        <span class="nav-icon">I</span>
+        Inventory
       </a>
     </nav>
 
@@ -63,48 +68,99 @@
           <p>Your store statistics at a glance</p>
         </div>
         <button class="refresh-btn" (click)="loadDashboardData()">
-          ? Refresh
+          Refresh
         </button>
       </div>
 
-      <div *ngIf="loading" class="message-card">
+      <div *ngIf="loading()" class="message-card">
         Loading dashboard data...
       </div>
 
-      <div *ngIf="errorMessage" class="error-message">
-        {{ errorMessage }}
+      <div *ngIf="errorMessage()" class="error-message">
+        {{ errorMessage() }}
       </div>
 
-      <div class="stats-grid" *ngIf="!loading">
+      <div class="stats-grid" *ngIf="!loading()">
+
         <div class="stat-card">
           <div class="stat-top">
-            <span class="stat-icon products-icon">?</span>
+            <span class="stat-icon products-icon">P</span>
             <span class="stat-label">PRODUCTS</span>
           </div>
-          <h3>{{ totalProducts }}</h3>
+          <h3>{{ summary().totalProducts }}</h3>
           <p>Total products in store</p>
-          <a routerLink="/products">View products ?</a>
+          <a routerLink="/products">View products</a>
         </div>
 
         <div class="stat-card">
           <div class="stat-top">
-            <span class="stat-icon categories-icon">?</span>
+            <span class="stat-icon categories-icon">C</span>
             <span class="stat-label">CATEGORIES</span>
           </div>
-          <h3>{{ totalCategories }}</h3>
+          <h3>{{ totalCategories() }}</h3>
           <p>Available product categories</p>
-          <a routerLink="/categories">View categories ?</a>
+          <a routerLink="/categories">View categories</a>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-icon orders-icon">O</span>
+            <span class="stat-label">TOTAL ORDERS</span>
+          </div>
+          <h3>{{ summary().totalOrders }}</h3>
+          <p>Customer orders received</p>
+          <a routerLink="/admin/orders">View all orders</a>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-icon products-icon">S</span>
+            <span class="stat-label">TOTAL STOCK UNITS</span>
+          </div>
+          <h3>{{ summary().totalStockUnits }}</h3>
+          <p>Available units across products</p>
+          <a routerLink="/admin/inventory">Manage inventory</a>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-icon categories-icon">L</span>
+            <span class="stat-label">LOW STOCK</span>
+          </div>
+          <h3>{{ summary().lowStockProducts }}</h3>
+          <p>Products with 1 to 5 units</p>
+          <a routerLink="/admin/inventory">Check stock</a>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-icon orders-icon">!</span>
+            <span class="stat-label">OUT OF STOCK</span>
+          </div>
+          <h3>{{ summary().outOfStockProducts }}</h3>
+          <p>Products with zero units</p>
+          <a routerLink="/admin/inventory">Update stock</a>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-icon products-icon">?</span>
+            <span class="stat-label">SUCCESSFUL REVENUE</span>
+          </div>
+          <h3>{{ summary().successfulRevenue | currency:'INR':'symbol':'1.0-0' }}</h3>
+          <p>Revenue from successful payments</p>
         </div>
 
         <div class="stat-card">
           <div class="stat-top">
             <span class="stat-icon orders-icon">?</span>
-            <span class="stat-label">TOTAL ORDERS</span>
+            <span class="stat-label">CONFIRMED ORDERS</span>
           </div>
-          <h3>{{ totalOrders }}</h3>
-          <p>Customer orders received</p>
-          <a routerLink="/admin/orders">View all orders ?</a>
+          <h3>{{ summary().confirmedOrders }}</h3>
+          <p>Orders confirmed by store</p>
+          <a routerLink="/admin/orders">View orders</a>
         </div>
+
       </div>
 
       <section class="recent-orders">
@@ -113,14 +169,14 @@
             <h2>Recent Orders</h2>
             <p>Latest customer orders from your store</p>
           </div>
-          <a routerLink="/admin/orders" class="view-all">View all orders ?</a>
+          <a routerLink="/admin/orders" class="view-all">View all orders</a>
         </div>
 
-        <div *ngIf="!loading && recentOrders.length === 0" class="empty-state">
+        <div *ngIf="!loading() && recentOrders().length === 0" class="empty-state">
           No orders available yet.
         </div>
 
-        <div class="table-wrapper" *ngIf="!loading && recentOrders.length > 0">
+        <div class="table-wrapper" *ngIf="!loading() && recentOrders().length > 0">
           <table>
             <thead>
               <tr>
@@ -132,11 +188,11 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let order of recentOrders">
+              <tr *ngFor="let order of recentOrders()">
                 <td class="order-id">#{{ order.orderId }}</td>
                 <td>
-                  <strong>{{ order.customerName }}</strong>
-                  <small class="customer-email">{{ order.customerEmail }}</small>
+                  <strong>{{ order.fullName }}</strong>
+                  <small class="customer-email">{{ order.email }}</small>
                 </td>
                 <td>{{ order.orderDate | date:'dd MMM yyyy' }}</td>
                 <td>
@@ -155,6 +211,3 @@
     </section>
   </main>
 </div>
-
-
-

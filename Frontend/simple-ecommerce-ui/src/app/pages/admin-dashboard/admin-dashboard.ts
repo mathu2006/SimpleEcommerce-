@@ -1,13 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
-import { ProductService } from '../../services/product';
 import { CategoryService } from '../../services/category';
 import { OrdersApiService } from '../../services/orders-api';
 import { AuthService } from '../../services/auth';
+import { DashboardApiService, DashboardSummary } from '../../services/dashboard-api';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -17,16 +17,27 @@ import { AuthService } from '../../services/auth';
   styleUrl: './admin-dashboard.css'
 })
 export class AdminDashboard implements OnInit {
-  totalProducts = 0;
-  totalCategories = 0;
-  totalOrders = 0;
+  summary = signal<DashboardSummary>({
+    totalProducts: 0,
+    totalStockUnits: 0,
+    lowStockProducts: 0,
+    outOfStockProducts: 0,
+    totalOrders: 0,
+    confirmedOrders: 0,
+    successfulRevenue: 0
+  });
 
-  recentOrders: any[] = [];
-  loading = true;
-  errorMessage = '';
+  totalCategories = signal(0);
+  recentOrders = signal<any[]>([]);
+  loading = signal(true);
+  errorMessage = signal('');
+
+  stockAlerts = computed(
+    () => this.summary().lowStockProducts + this.summary().outOfStockProducts
+  );
 
   constructor(
-    private productService: ProductService,
+    private dashboardService: DashboardApiService,
     private categoryService: CategoryService,
     private ordersService: OrdersApiService,
     private authService: AuthService,
@@ -43,34 +54,34 @@ export class AdminDashboard implements OnInit {
   }
 
   loadDashboardData(): void {
-    this.loading = true;
-    this.errorMessage = '';
+    this.loading.set(true);
+    this.errorMessage.set('');
 
     forkJoin({
-      products: this.productService.getProducts(),
+      summary: this.dashboardService.getSummary(),
       categories: this.categoryService.getCategories(),
       orders: this.ordersService.getAllOrders()
     }).pipe(
       catchError((error) => {
         console.error('Dashboard loading error:', error);
-        this.errorMessage = 'Dashboard data load panna mudiyala. Please refresh.';
+        this.errorMessage.set('Dashboard data load panna mudiyala. Please refresh.');
         return of(null);
       })
     ).subscribe((data) => {
       if (data) {
-        this.totalProducts = data.products.length;
-        this.totalCategories = data.categories.length;
-        this.totalOrders = data.orders.length;
+        this.summary.set(data.summary);
+        this.totalCategories.set(data.categories.length);
 
-        this.recentOrders = [...data.orders]
-          .sort((a, b) =>
-            new Date(b.orderDate).getTime() - new Date(a.orderDate).getTime()
-          )
-          .slice(0, 5);
+        this.recentOrders.set(
+          [...data.orders]
+            .sort((a, b) =>
+              new Date(b.orderDate).getTime() - new Date(a.orderDate).getTime()
+            )
+            .slice(0, 5)
+        );
       }
 
-      this.loading = false;
+      this.loading.set(false);
     });
   }
 }
-
